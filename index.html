@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cairo Bound">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-512.png">
+<title>Cairo Bound ❤️</title>
+<style>
+:root{--bg:#080d1b;--card:#11182a;--gold:#d9b36c;--cream:#f6e7c8;--muted:#9ba5bb;--line:rgba(246,231,200,.14)}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;background:radial-gradient(circle at 50% -10%,#263458 0,#111a31 34%,#080d1b 72%);color:var(--cream);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:620px;margin:auto;padding:28px 18px 48px}.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);text-align:center}.title{text-align:center;font-family:Georgia,serif;font-size:42px;line-height:1;margin:12px 0 8px}.sub{text-align:center;color:var(--muted);font-size:14px;margin:0 auto 26px;max-width:430px}
+.count{background:linear-gradient(135deg,rgba(217,179,108,.16),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:26px;padding:24px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.count .num{font-size:64px;font-weight:700;line-height:.95}.count .label{color:var(--gold);font-size:12px;letter-spacing:.15em;text-transform:uppercase;margin-top:8px}.clock{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px;margin-top:10px}
+.today{margin-top:22px}.today-card{background:#f7ead0;color:#17120d;border-radius:26px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35)}.photo{width:100%;display:block;aspect-ratio:3/4;object-fit:cover}.inside{padding:22px}.daytag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8b6b35}.message{font-family:Georgia,serif;font-size:22px;line-height:1.45;margin:10px 0 0}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:24px}.day{border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--cream);border-radius:14px;padding:12px 5px;text-align:center;min-height:66px}.day strong{display:block;font-size:18px}.day small{display:block;color:var(--muted);font-size:9px;margin-top:4px}.day.today{background:var(--gold);color:#17120d;border-color:var(--gold)}.day.today small{color:#5f4820}.day.locked{opacity:.45;filter:saturate(.4)}
+.replay{margin-top:20px;border:1px solid var(--line);border-radius:18px;padding:14px;color:var(--muted);font-size:12px;text-align:center}.footer{text-align:center;color:#626d83;font-size:11px;margin-top:30px}
+.modal{position:fixed;inset:0;background:rgba(3,6,13,.88);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.modal.show{display:flex}.modalbox{max-width:560px;width:100%;background:#f7ead0;color:#17120d;border-radius:24px;overflow:hidden;max-height:90vh;overflow:auto}.modalbox img{width:100%;display:block;max-height:68vh;object-fit:cover}.modalin{padding:18px}.close{float:right;border:0;background:#17120d;color:#f7ead0;border-radius:999px;width:34px;height:34px;font-size:20px}.modalday{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8b6b35}.modalmsg{font-family:Georgia,serif;font-size:20px;line-height:1.45;margin:8px 0 0;clear:both}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">A little countdown made just for you</div>
+  <h1 class="title">Cairo Bound ✈︎</h1>
+  <p class="sub">One new surprise every day. Come back tomorrow for the next one. ❤️</p>
+
+  <section class="count" aria-live="polite">
+    <div class="num" id="days">—</div>
+    <div class="label" id="countLabel">days until Cairo</div>
+    <div class="clock" id="clock">—</div>
+  </section>
+
+  <section class="today" id="today"></section>
+  <section class="grid" id="grid" aria-label="Countdown days"></section>
+
+  <div class="replay">Previous days can be opened again. Future days stay locked until their date arrives.</div>
+  <div class="footer">Made for one person, with a very specific destination: Cairo.</div>
+</main>
+
+<div class="modal" id="modal">
+  <div class="modalbox">
+    <img id="modalImg" alt="">
+    <div class="modalin">
+      <button class="close" id="close">×</button>
+      <div class="modalday" id="modalDay"></div>
+      <div class="modalmsg" id="modalMsg"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DAYS = [
+  {date:"2026-12-01",photo:"day-01.jpg",message:"Day 1 \u2014 I miss the way you take care of me. Somehow you make even the little things feel safe and easy."},
+  {date:"2026-12-02",photo:"day-02.jpg",message:"Day 2 \u2014 I could honestly watch you drive forever. There is something about sitting beside you while you drive that I never get tired of."},
+  {date:"2026-12-03",photo:"day-03.jpg",message:"Day 3 \u2014 Our conversations are one of my favorite things. I can talk to you about absolutely nothing and somehow it still becomes my favorite part of the day."},
+  {date:"2026-12-04",photo:"day-04.jpg",message:"Day 4 \u2014 I love the way you hold my hand. It is such a small thing, but it makes me feel so close to you."},
+  {date:"2026-12-05",photo:"day-05.jpg",message:"Day 5 \u2014 And the way you kiss my hand? You really have no idea what that does to me."},
+  {date:"2026-12-06",photo:"day-06.jpg",message:"Day 6 \u2014 You are my best friend. That is one of the things I treasure most about us \u2014 I can be completely myself with you."},
+  {date:"2026-12-07",photo:"day-07.jpg",message:"Day 7 \u2014 I love that you understand me. You notice the little things, even when I don't explain them properly."},
+  {date:"2026-12-08",photo:"day-08.jpg",message:"Day 8 \u2014 I love how much you want me to be happy. You have this way of making my happiness feel important to you."},
+  {date:"2026-12-09",photo:"day-09.jpg",message:"Day 9 \u2014 I love sitting next to you. Even when we're doing absolutely nothing, somehow being beside you is enough."},
+  {date:"2026-12-10",photo:"day-10.jpg",message:"Day 10 \u2014 You can fall asleep so easily when you're next to me, and I secretly find that ridiculously cute. Apparently I'm your favorite comfort zone."},
+  {date:"2026-12-11",photo:"day-11.jpg",message:"Day 11 \u2014 I love how obsessed you are with me. Yes, I'm enjoying it. No, I don't plan on helping you recover."},
+  {date:"2026-12-12",photo:"day-12.jpg",message:"Day 12 \u2014 I love that you actually want to be my husband. Hearing you talk about our future still makes me smile like an idiot."},
+  {date:"2026-12-13",photo:"day-13.jpg",message:"Day 13 \u2014 One more sleep. Tomorrow is the day I finally get you back in front of me, not through a screen."},
+  {date:"2026-12-14",photo:"day-14.jpg",message:"Day 14 \u2014 You're coming home. \u2764\ufe0f No countdown now. No distance. Just you, me, and finally being next to each other again."}
+];
+
+const TZ="Africa/Cairo";
+function cairoParts(){
+  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).formatToParts(new Date());
+  const o={}; for(const p of parts)o[p.type]=p.value; return o;
+}
+function cairoDateKey(){
+  const p=cairoParts(); return `${p.year}-${p.month}-${p.day}`;
+}
+function dayIndex(){
+  const key=cairoDateKey();
+  let idx=DAYS.findIndex(x=>x.date===key);
+  if(idx<0 && key < DAYS[0].date) return -1;
+  if(idx<0 && key > DAYS[DAYS.length-1].date) return DAYS.length;
+  return idx;
+}
+function unlockTime(i){ return new Date(DAYS[i].date+"T00:00:00+02:00"); }
+function countdown(){
+  const idx=dayIndex(), now=Date.now();
+  if(idx<0){ document.getElementById("days").textContent=14; document.getElementById("countLabel").textContent="days until December 1"; }
+  else if(idx>=DAYS.length){ document.getElementById("days").textContent="♥"; document.getElementById("countLabel").textContent="he's home"; }
+  else { const ms=unlockTime(idx).getTime()-now; document.getElementById("days").textContent=Math.max(0,idx===0?14-idx:14-(idx)); document.getElementById("countLabel").textContent=idx===0?"Day 1 is open":"today's surprise is open"; }
+  if(idx>=0 && idx<DAYS.length){
+    const next=unlockTime(Math.min(idx+1,DAYS.length-1)).getTime();
+    if(idx===DAYS.length-1) document.getElementById("clock").textContent="Final day ❤️";
+    else {
+      let ms=Math.max(0,next-now), h=Math.floor(ms/36e5), m=Math.floor(ms%36e5/6e4), s=Math.floor(ms%6e4/1e3);
+      document.getElementById("clock").textContent=`Next surprise in ${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+    }
+  } else document.getElementById("clock").textContent="The first surprise opens at midnight in Cairo.";
+}
+function render(){
+  const idx=dayIndex();
+  const today=document.getElementById("today"), grid=document.getElementById("grid");
+  if(idx<0){ today.innerHTML='<div class="today-card"><div class="inside"><div class="daytag">Starting December 1</div><div class="message">Your first surprise is waiting for you. Come back when the clock says Day 1. ❤️</div></div></div>'; }
+  else if(idx>=DAYS.length){ today.innerHTML='<div class="today-card"><div class="inside"><div class="daytag">December 14</div><div class="message">Welcome home. No more countdowns. ❤️</div></div></div>'; }
+  else {
+    const d=DAYS[idx];
+    today.innerHTML=`<div class="today-card"><img class="photo" src="${d.photo}" alt="Your Day ${idx+1} photo"><div class="inside"><div class="daytag">Day ${idx+1} · ${new Date(d.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</div><div class="message">${d.message}</div></div></div>`;
+  }
+  grid.innerHTML="";
+  DAYS.forEach((d,i)=>{
+    const unlocked=i<=idx;
+    const b=document.createElement("button"); b.className="day"+(i===idx?" today":"")+(unlocked?"":" locked");
+    b.innerHTML=`<strong>${i+1}</strong><small>${unlocked?"OPEN":"LOCKED"}</small>`;
+    b.disabled=!unlocked;
+    if(unlocked)b.onclick=()=>openDay(i);
+    grid.appendChild(b);
+  });
+}
+function openDay(i){
+  document.getElementById("modalImg").src=DAYS[i].photo;
+  document.getElementById("modalImg").alt=`Day ${i+1}`;
+  document.getElementById("modalDay").textContent=`Day ${i+1} · ${new Date(DAYS[i].date+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}`;
+  document.getElementById("modalMsg").textContent=DAYS[i].message;
+  document.getElementById("modal").classList.add("show");
+}
+document.getElementById("close").onclick=()=>document.getElementById("modal").classList.remove("show");
+document.getElementById("modal").onclick=e=>{if(e.target.id==="modal")e.currentTarget.classList.remove("show")};
+render(); countdown(); setInterval(countdown,1000); setInterval(render,30000);
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
