@@ -16,7 +16,7 @@
 main{max-width:620px;margin:auto;padding:28px 18px 48px}.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);text-align:center}.title{text-align:center;font-family:Georgia,serif;font-size:42px;line-height:1;margin:12px 0 8px}.sub{text-align:center;color:var(--muted);font-size:14px;margin:0 auto 26px;max-width:430px}
 .count{background:linear-gradient(135deg,rgba(217,179,108,.16),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:26px;padding:24px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.28)}
 .count .num{font-size:64px;font-weight:700;line-height:.95}.count .label{color:var(--gold);font-size:12px;letter-spacing:.15em;text-transform:uppercase;margin-top:8px}.clock{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px;margin-top:10px}
-.today{margin-top:22px}.today-card{background:#f7ead0;color:#17120d;border-radius:26px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35)}.photo{width:100%;display:block;aspect-ratio:3/4;object-fit:cover}.inside{padding:22px}.daytag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8b6b35}.message{font-family:Georgia,serif;font-size:22px;line-height:1.45;margin:10px 0 0}
+.today{margin-top:22px}.today-card{background:#f7ead0;color:#17120d;border-radius:26px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35)}.photo{width:100%;display:block;aspect-ratio:3/4;object-fit:cover}.inside{padding:22px}.daytag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8b6b35}.message{font-family:Georgia,serif;font-size:22px;line-height:1.45;margin:10px 0 0}.open-btn{margin-top:18px;border:0;background:#17120d;color:#f7ead0;border-radius:999px;padding:13px 20px;font-weight:700;font-size:15px;cursor:pointer;width:100%}.open-btn:active{transform:scale(.99)}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:24px}.day{border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--cream);border-radius:14px;padding:12px 5px;text-align:center;min-height:66px}.day strong{display:block;font-size:18px}.day small{display:block;color:var(--muted);font-size:9px;margin-top:4px}.day.today{background:var(--gold);color:#17120d;border-color:var(--gold)}.day.today small{color:#5f4820}.day.locked{opacity:.45;filter:saturate(.4)}
 .replay{margin-top:20px;border:1px solid var(--line);border-radius:18px;padding:14px;color:var(--muted);font-size:12px;text-align:center}.footer{text-align:center;color:#626d83;font-size:11px;margin-top:30px}
 .modal{position:fixed;inset:0;background:rgba(3,6,13,.88);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.modal.show{display:flex}.modalbox{max-width:560px;width:100%;background:#f7ead0;color:#17120d;border-radius:24px;overflow:hidden;max-height:90vh;overflow:auto}.modalbox img{width:100%;display:block;max-height:68vh;object-fit:cover}.modalin{padding:18px}.close{float:right;border:0;background:#17120d;color:#f7ead0;border-radius:999px;width:34px;height:34px;font-size:20px}.modalday{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8b6b35}.modalmsg{font-family:Georgia,serif;font-size:20px;line-height:1.45;margin:8px 0 0;clear:both}
@@ -37,7 +37,7 @@ main{max-width:620px;margin:auto;padding:28px 18px 48px}.eyebrow{font-size:11px;
   <section class="today" id="today"></section>
   <section class="grid" id="grid" aria-label="Countdown days"></section>
 
-  <div class="replay">Previous days can be opened again. Future days stay locked until their date arrives.</div>
+  <div class="replay">Each unlocked day waits for you to tap “Open.” Previous days can be opened again. Future days stay locked until their date arrives.</div>
   <div class="footer">Made for one person, with a very specific destination: Cairo.</div>
 </main>
 
@@ -124,16 +124,22 @@ function countdown(){
 function render(){
   const idx=dayIndex();
   const today=document.getElementById("today"), grid=document.getElementById("grid");
-  if(idx<0){ today.innerHTML='<div class="today-card"><div class="inside"><div class="daytag">Your first surprise is ready</div><div class="message">Day 1 is already open. Come back tomorrow for the next surprise. ❤️</div></div></div>'; }
-  else if(idx>=DAYS.length){ today.innerHTML='<div class="today-card"><div class="inside"><div class="daytag">December 14</div><div class="message">Welcome home. No more countdowns. ❤️</div></div></div>'; }
-  else {
+
+  if(idx<0){
+    today.innerHTML='<div class="today-card"><div class="inside"><div class="daytag">Not available yet</div><div class="message">Your first surprise will be ready soon. ❤️</div></div></div>';
+  } else if(idx>=DAYS.length){
+    today.innerHTML='<div class="today-card"><div class="inside"><div class="daytag">December 14</div><div class="message">Welcome home. No more countdowns. ❤️</div></div></div>';
+  } else {
     const d=DAYS[idx];
-    today.innerHTML=`<div class="today-card"><img class="photo" src="${d.photo}" alt="Your Day ${idx+1} photo"><div class="inside"><div class="daytag">Day ${idx+1} · ${new Date(d.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</div><div class="message">${d.message}</div></div></div>`;
+    today.innerHTML=`<div class="today-card"><div class="inside"><div class="daytag">Day ${idx+1} is ready</div><div class="message">Your surprise is waiting. Open it when you're ready. ❤️</div><button class="open-btn" id="openToday">Open Day ${idx+1}</button></div></div>`;
+    document.getElementById("openToday").onclick=()=>openDay(idx);
   }
+
   grid.innerHTML="";
   DAYS.forEach((d,i)=>{
     const unlocked=i<=idx;
-    const b=document.createElement("button"); b.className="day"+(i===idx?" today":"")+(unlocked?"":" locked");
+    const b=document.createElement("button");
+    b.className="day"+(i===idx?" today":"")+(unlocked?"":" locked");
     b.innerHTML=`<strong>${i+1}</strong><small>${unlocked?"OPEN":"LOCKED"}</small>`;
     b.disabled=!unlocked;
     if(unlocked)b.onclick=()=>openDay(i);
