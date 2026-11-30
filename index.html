@@ -70,40 +70,61 @@ const DAYS = [
   {date:"2026-12-14",photo:"day-14.jpg",message:"Day 14 \u2014 You're coming home. \u2764\ufe0f No countdown now. No distance. Just you, me, and finally being next to each other again."}
 ];
 
-const TZ="Africa/Cairo";
-function cairoParts(){
+const TZ="America/New_York";
+function njParts(){
   const parts=new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).formatToParts(new Date());
   const o={}; for(const p of parts)o[p.type]=p.value; return o;
 }
-function cairoDateKey(){
-  const p=cairoParts(); return `${p.year}-${p.month}-${p.day}`;
+function njDateKey(){
+  const p=njParts(); return `${p.year}-${p.month}-${p.day}`;
 }
 function dayIndex(){
-  const key=cairoDateKey();
-  let idx=DAYS.findIndex(x=>x.date===key);
-  if(idx<0 && key < DAYS[0].date) return -1;
-  if(idx<0 && key > DAYS[DAYS.length-1].date) return DAYS.length;
-  return idx;
+  const key=njDateKey();
+
+  // Day 1 is available immediately (the moment he receives the app).
+  // After that, a new day opens at 12:00 AM in New Jersey.
+  // Day 14 is held until December 14.
+  if(key <= "2026-11-30") return 0;
+  if(key >= "2026-12-14") return DAYS.length-1;
+
+  // Dec 1 -> Day 2, Dec 2 -> Day 3, ... Dec 12 -> Day 13.
+  const decDay=Number(key.slice(-2));
+  return Math.min(decDay, DAYS.length-2);
 }
-function unlockTime(i){ return new Date(DAYS[i].date+"T00:00:00+02:00"); }
+function unlockTime(i){
+  if(i===0) return Date.now();
+  const d=DAYS[i].date;
+  // The date strings are midnight in New Jersey.
+  return new Date(`${d}T00:00:00-05:00`);
+}
 function countdown(){
   const idx=dayIndex(), now=Date.now();
-  if(idx<0){ document.getElementById("days").textContent=14; document.getElementById("countLabel").textContent="days until December 1"; }
-  else if(idx>=DAYS.length){ document.getElementById("days").textContent="♥"; document.getElementById("countLabel").textContent="he's home"; }
-  else { const ms=unlockTime(idx).getTime()-now; document.getElementById("days").textContent=Math.max(0,idx===0?14-idx:14-(idx)); document.getElementById("countLabel").textContent=idx===0?"Day 1 is open":"today's surprise is open"; }
-  if(idx>=0 && idx<DAYS.length){
-    const next=unlockTime(Math.min(idx+1,DAYS.length-1)).getTime();
-    if(idx===DAYS.length-1) document.getElementById("clock").textContent="Final day ❤️";
-    else {
-      let ms=Math.max(0,next-now), h=Math.floor(ms/36e5), m=Math.floor(ms%36e5/6e4), s=Math.floor(ms%6e4/1e3);
-      document.getElementById("clock").textContent=`Next surprise in ${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
-    }
-  } else document.getElementById("clock").textContent="The first surprise opens at midnight in Cairo.";
+  if(idx===0){
+    document.getElementById("days").textContent="1";
+    document.getElementById("countLabel").textContent="Day 1 is open";
+    document.getElementById("clock").textContent="Your first surprise is ready. ❤️";
+    return;
+  }
+  if(idx>=DAYS.length){
+    document.getElementById("days").textContent="♥";
+    document.getElementById("countLabel").textContent="he's home";
+    document.getElementById("clock").textContent="No more countdowns. Just you two. ❤️";
+    return;
+  }
+
+  document.getElementById("days").textContent=idx+1;
+  document.getElementById("countLabel").textContent="today's surprise is open";
+
+  const next=unlockTime(idx+1).getTime();
+  let ms=Math.max(0,next-now);
+  const h=Math.floor(ms/36e5), m=Math.floor(ms%36e5/6e4), s=Math.floor(ms%6e4/1e3);
+  document.getElementById("clock").textContent=
+    `Next surprise in ${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
 }
 function render(){
   const idx=dayIndex();
   const today=document.getElementById("today"), grid=document.getElementById("grid");
-  if(idx<0){ today.innerHTML='<div class="today-card"><div class="inside"><div class="daytag">Starting December 1</div><div class="message">Your first surprise is waiting for you. Come back when the clock says Day 1. ❤️</div></div></div>'; }
+  if(idx<0){ today.innerHTML='<div class="today-card"><div class="inside"><div class="daytag">Your first surprise is ready</div><div class="message">Day 1 is already open. Come back tomorrow for the next surprise. ❤️</div></div></div>'; }
   else if(idx>=DAYS.length){ today.innerHTML='<div class="today-card"><div class="inside"><div class="daytag">December 14</div><div class="message">Welcome home. No more countdowns. ❤️</div></div></div>'; }
   else {
     const d=DAYS[idx];
