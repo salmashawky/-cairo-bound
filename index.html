@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -54,20 +55,20 @@ main{max-width:620px;margin:auto;padding:28px 18px 48px}.eyebrow{font-size:11px;
 
 <script>
 const DAYS = [
-  {date:"2026-12-01",photo:"day-01.jpg",message:"Day 1 \u2014 I miss the way you take care of me. Somehow you make even the little things feel safe and easy."},
-  {date:"2026-12-02",photo:"day-02.jpg",message:"Day 2 \u2014 I could honestly watch you drive forever. There is something about sitting beside you while you drive that I never get tired of."},
-  {date:"2026-12-03",photo:"day-03.jpg",message:"Day 3 \u2014 Our conversations are one of my favorite things. I can talk to you about absolutely nothing and somehow it still becomes my favorite part of the day."},
-  {date:"2026-12-04",photo:"day-04.jpg",message:"Day 4 \u2014 I love the way you hold my hand. It is such a small thing, but it makes me feel so close to you."},
-  {date:"2026-12-05",photo:"day-05.jpg",message:"Day 5 \u2014 And the way you kiss my hand? You really have no idea what that does to me."},
-  {date:"2026-12-06",photo:"day-06.jpg",message:"Day 6 \u2014 You are my best friend. That is one of the things I treasure most about us \u2014 I can be completely myself with you."},
-  {date:"2026-12-07",photo:"day-07.jpg",message:"Day 7 \u2014 I love that you understand me. You notice the little things, even when I don't explain them properly."},
-  {date:"2026-12-08",photo:"day-08.jpg",message:"Day 8 \u2014 I love how much you want me to be happy. You have this way of making my happiness feel important to you."},
-  {date:"2026-12-09",photo:"day-09.jpg",message:"Day 9 \u2014 I love sitting next to you. Even when we're doing absolutely nothing, somehow being beside you is enough."},
-  {date:"2026-12-10",photo:"day-10.jpg",message:"Day 10 \u2014 You can fall asleep so easily when you're next to me, and I secretly find that ridiculously cute. Apparently I'm your favorite comfort zone."},
-  {date:"2026-12-11",photo:"day-11.jpg",message:"Day 11 \u2014 I love how obsessed you are with me. Yes, I'm enjoying it. No, I don't plan on helping you recover."},
-  {date:"2026-12-12",photo:"day-12.jpg",message:"Day 12 \u2014 I love that you actually want to be my husband. Hearing you talk about our future still makes me smile like an idiot."},
-  {date:"2026-12-13",photo:"day-13.jpg",message:"Day 13 \u2014 One more sleep. Tomorrow is the day I finally get you back in front of me, not through a screen."},
-  {date:"2026-12-14",photo:"day-14.jpg",message:"Day 14 \u2014 You're coming home. \u2764\ufe0f No countdown now. No distance. Just you, me, and finally being next to each other again."}
+  {date:"2026-12-01",photo:"day-01.jpg",message:"Day 1 — I miss the way you take care of me. Somehow you make even the little things feel safe and easy."},
+  {date:"2026-12-02",photo:"day-02.jpg",message:"Day 2 — I could honestly watch you drive forever. There is something about sitting beside you while you drive that I never get tired of."},
+  {date:"2026-12-03",photo:"day-03.jpg",message:"Day 3 — Our conversations are one of my favorite things. I can talk to you about absolutely nothing and somehow it still becomes my favorite part of the day."},
+  {date:"2026-12-04",photo:"day-04.jpg",message:"Day 4 — I love the way you hold my hand. It is such a small thing, but it makes me feel so close to you."},
+  {date:"2026-12-05",photo:"day-05.jpg",message:"Day 5 — And the way you kiss my hand? You really have no idea what that does to me."},
+  {date:"2026-12-06",photo:"day-06.jpg",message:"Day 6 — You are my best friend. That is one of the things I treasure most about us — I can be completely myself with you."},
+  {date:"2026-12-07",photo:"day-07.jpg",message:"Day 7 — I love that you always try to understand me, even when it's not easy. I notice that, and it means more to me than you know."},
+  {date:"2026-12-08",photo:"day-08.jpg",message:"Day 8 — I love how much you want me to be happy. You have this way of making my happiness feel important to you."},
+  {date:"2026-12-09",photo:"day-09.jpg",message:"Day 9 — I love sitting next to you. Even when we're doing absolutely nothing, somehow being beside you is enough."},
+  {date:"2026-12-10",photo:"day-10.jpg",message:"Day 10 — You can fall asleep so easily when you're next to me, and I secretly find that ridiculously cute. Apparently I'm your favorite comfort zone."},
+  {date:"2026-12-11",photo:"day-11.jpg",message:"Day 11 — I love how obsessed you are with me. Yes, I'm enjoying it. No, I don't plan on helping you recover."},
+  {date:"2026-12-12",photo:"day-12.jpg",message:"Day 12 — I love that you actually want to be my husband. Hearing you talk about our future still makes me smile like an idiot."},
+  {date:"2026-12-13",photo:"day-13.jpg",message:"Day 13 — One more sleep. Tomorrow is the day I finally get you back in front of me, not through a screen."},
+  {date:"2026-12-14",photo:"day-14.jpg",message:"Day 14 — You're coming home. ❤️ No countdown now. No distance. Just you, me, and finally being next to each other again."}
 ];
 
 const TZ="America/New_York";
@@ -94,7 +95,6 @@ function dayIndex(){
 function unlockTime(i){
   if(i===0) return Date.now();
   const d=DAYS[i].date;
-  // The date strings are midnight in New Jersey.
   return new Date(`${d}T00:00:00-05:00`);
 }
 function countdown(){
