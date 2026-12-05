@@ -79,9 +79,17 @@ function njParts(){
 function njDateKey(){
   const p=njParts(); return `${p.year}-${p.month}-${p.day}`;
 }
+
 function dayIndex(){
-  return DAYS.length - 1;
+  const key = njDateKey();
+
+  if(key <= "2026-11-30") return 0;
+  if(key >= "2026-12-14") return DAYS.length - 1;
+
+  const decDay = Number(key.slice(-2));
+  return Math.min(decDay, DAYS.length - 2);
 }
+
 function unlockTime(i){
   if(i===0) return Date.now();
   const d=DAYS[i].date;
